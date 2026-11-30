@@ -407,6 +407,7 @@ class Review:
     commit_sha: str | None
     submitted_at: str
     body: str
+    minimized: bool
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -416,6 +417,7 @@ class Review:
             "commit_sha": self.commit_sha,
             "submitted_at": self.submitted_at,
             "body": self.body,
+            "minimized": self.minimized,
         }
 
 

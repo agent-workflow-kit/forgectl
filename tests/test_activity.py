@@ -53,7 +53,13 @@ def thread(
 
 def review(n: int, who: m.Author, at: str) -> m.Review:
     return m.Review(
-        id=f"gh:r:{n}", author=who, state="commented", commit_sha=None, submitted_at=at, body=""
+        id=f"gh:r:{n}",
+        author=who,
+        state="commented",
+        commit_sha=None,
+        submitted_at=at,
+        body="",
+        minimized=False,
     )
 
 

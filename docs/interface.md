@@ -155,7 +155,7 @@ A sibling `teams_visible` says whether the absence of a team means anything. It 
 
 ### Reviews
 
-`reviews` lists a host's review objects: `{id, author, state, commit_sha, submitted_at, body}`, with `state` one of `approved`, `changes_requested`, `commented` or `dismissed`. GitLab has none, so it is always empty there. A consumer reads `latest_by_reviewer` for state, and comments for text, on both hosts. A pending review belongs to its author and is not listed.
+`reviews` lists a host's review objects: `{id, author, state, commit_sha, submitted_at, body, minimized}`, with `state` one of `approved`, `changes_requested`, `commented` or `dismissed`. GitLab has none, so it is always empty there. `minimized` is GitHub's `isMinimized` for the review (a hidden review; false when the host does not report it), so a consumer can refuse the body of a hidden review as it does a minimized comment; GitLab has no review objects, so nothing there carries it. A consumer reads `latest_by_reviewer` for state, and comments for text, on both hosts. A pending review belongs to its author and is not listed.
 
 `latest_by_reviewer` is computed by forgectl (GitHub's own `latestReviews` hides a re-requested reviewer). It is a list of `{login, id, state, commit_sha, at, can_push}`, one entry per account, holding the latest non-`commented` state. A GitHub entry for a null-login (deleted) author is skipped, so `login` stays non-null. On GitLab it comes from:
 

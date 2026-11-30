@@ -700,7 +700,13 @@ def thread(id_: str, comments: list[m.Comment]) -> m.Thread:
 
 def review(id_: str, at: str) -> m.Review:
     return m.Review(
-        id=id_, author=author(), state="approved", commit_sha=H, submitted_at=at, body=""
+        id=id_,
+        author=author(),
+        state="approved",
+        commit_sha=H,
+        submitted_at=at,
+        body="",
+        minimized=False,
     )
 
 

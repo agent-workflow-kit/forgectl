@@ -75,6 +75,7 @@ fragment ReviewsPage on PullRequestReviewConnection {
     id
     state
     submittedAt
+    isMinimized
     body
     authorCanPushToRepository
     author { ...ActorFields }
@@ -656,6 +657,7 @@ def _review(raw: object, index: int) -> tuple[m.Review | None, dict[str, Any], b
         state=state,
         commit_sha=_sha((_opt_obj(node.get("commit"), "a commit") or {}).get("oid")),
         submitted_at=_req_ts(node.get("submittedAt"), "a review's submission time"),
+        minimized=node.get("isMinimized") is True,
         body=sanitize_text(_opt_str(node.get("body")) or ""),
     )
     return review, node, False
