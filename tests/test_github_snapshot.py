@@ -2097,3 +2097,31 @@ def test_a_snapshot_makes_six_reads_and_no_resource_is_read_twice(make: Callable
     assert len(rig.router.ops) == len(set(rig.router.ops))
     sent = [json.dumps(r, sort_keys=True) for r in rig.router.requests if r]
     assert len(sent) == len(set(sent))
+
+
+def test_reviews_report_minimized_from_is_minimized(make: Callable[..., Rig]) -> None:
+    out = snap(make)
+    assert [r["minimized"] for r in out["reviews"]] == [False, True]
+
+
+def test_a_review_without_is_minimized_reads_as_not_minimized(make: Callable[..., Rig]) -> None:
+    doc = rec("parts")
+    for node in pr_of(doc)["reviews"]["nodes"]:
+        node.pop("isMinimized")
+    out = snap(make, ForgectlParts=doc, ForgectlReviewsPage={"data": {"node": pr_of(doc)}})
+    assert [r["minimized"] for r in out["reviews"]] == [False, False]
+
+
+def test_a_non_boolean_is_minimized_never_reads_as_minimized_true(make: Callable[..., Rig]) -> None:
+    doc = rec("parts")
+    pr_of(doc)["reviews"]["nodes"][0]["isMinimized"] = "true"
+    out = snap(make, ForgectlParts=doc, ForgectlReviewsPage={"data": {"node": pr_of(doc)}})
+    assert out["reviews"][0]["minimized"] is False
+
+
+def test_the_reviews_queries_ask_for_is_minimized() -> None:
+    from forgectl.backends import github_bulk, github_snapshot
+
+    assert "isMinimized" in github_snapshot._REVIEWS_PAGE.split("nodes {")[1]
+    assert "isMinimized" in github_snapshot.REVIEWS_PAGE_QUERY
+    assert "isMinimized" in github_bulk.bulk_query(1).split("reviewThreads")[0]
