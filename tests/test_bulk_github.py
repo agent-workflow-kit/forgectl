@@ -72,6 +72,12 @@ def test_bulk_item_validates_against_the_snapshot_schema(fake_forges: FakeForges
     schemas.validate_cli_output("snapshot", got.snapshots[REF].to_dict())
 
 
+def test_bulk_reviews_report_minimized(fake_forges: FakeForges) -> None:
+    r = rig(fake_forges, BulkRouter())
+    got = read_bulk(r.env, "github.com", [REF], now=lambda: NOW).snapshots[REF].to_dict()
+    assert [x["minimized"] for x in got["reviews"]] == [False, True]
+
+
 # -- the query ----------------------------------------------------------------------------------
 
 

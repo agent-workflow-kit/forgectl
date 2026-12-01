@@ -145,6 +145,7 @@ fragment BulkPr on PullRequest {{
       id
       state
       submittedAt
+      isMinimized
       body
       authorCanPushToRepository
       author {{ ...ActorFields }}

@@ -360,6 +360,8 @@ def test_end_to_end_prints_schema_valid_json_with_one_bulk_request(
     graphql = [c for c in fake_forges.calls("gh") if "graphql" in c.argv]
     assert len(graphql) == 1
     for item in out["items"]:
+        assert [r["minimized"] for r in item["reviews"]] == [False, True]
+    for item in out["items"]:
         item["fetched_at"] = "2026-10-02T12:00:05Z"  # the clock is real in a child process
     golden.assert_golden("snapshots/github-bulk", out, schema_id="forgectl/cli/snapshots.json")
 
