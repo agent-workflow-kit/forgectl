@@ -129,6 +129,7 @@ def test_no_bodies_drops_exactly_the_body_keys_and_keeps_everything_else(
     )
     assert slim["body"] == full["body"]
     assert all("body" not in r for r in slim["reviews"])
+    assert [r["minimized"] for r in slim["reviews"]] == [False, True]
     assert all("body" not in c for t in slim["threads"] for c in t["comments"])
     # fetched_at and rate_limit are the only fields that may differ between two reads.
     for volatile in ("fetched_at", "rate_limit"):

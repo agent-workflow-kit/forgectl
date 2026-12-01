@@ -2119,9 +2119,30 @@ def test_a_non_boolean_is_minimized_never_reads_as_minimized_true(make: Callable
     assert out["reviews"][0]["minimized"] is False
 
 
+def _balanced_block(text: str, anchor: str) -> str:
+    """The `{ ... }` block whose opening brace is the first one after `anchor` in `text`."""
+    begin = text.index("{", text.index(anchor))
+    depth = 0
+    for i in range(begin, len(text)):
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        if depth == 0:
+            return text[begin : i + 1]
+    raise AssertionError(f"unbalanced braces after {anchor!r}")
+
+
+def _review_nodes(query: str, anchor: str) -> str:
+    """The `nodes { ... }` selection of the review connection block that follows `anchor`."""
+    return _balanced_block(_balanced_block(query, anchor), "nodes")
+
+
 def test_the_reviews_queries_ask_for_is_minimized() -> None:
     from forgectl.backends import github_bulk, github_snapshot
 
-    assert "isMinimized" in github_snapshot._REVIEWS_PAGE.split("nodes {")[1]
-    assert "isMinimized" in github_snapshot.REVIEWS_PAGE_QUERY
-    assert "isMinimized" in github_bulk.bulk_query(1).split("reviewThreads")[0]
+    fragment = "fragment ReviewsPage"
+    assert "isMinimized" in _review_nodes(github_snapshot._REVIEWS_PAGE, fragment)
+    # the per-PR queries select the review nodes through the fragment
+    for query in (github_snapshot.REVIEWS_PAGE_QUERY, github_snapshot.PARTS_QUERY):
+        assert "...ReviewsPage" in _balanced_block(query, "reviews(")
+        assert "isMinimized" in _review_nodes(query, fragment)
+    # the bulk query selects them inline
+    assert "isMinimized" in _review_nodes(github_bulk.bulk_query(1), "reviews(")
