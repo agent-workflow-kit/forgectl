@@ -2145,4 +2145,4 @@ def test_the_reviews_queries_ask_for_is_minimized() -> None:
         assert "...ReviewsPage" in _balanced_block(query, "reviews(")
         assert "isMinimized" in _review_nodes(query, fragment)
     # the bulk query selects them inline
-    assert "isMinimized" in _review_nodes(github_bulk.bulk_query(1), "reviews(")
+    assert "isMinimized" in _review_nodes(github_bulk.bulk_query(1), "reviews(first:")
